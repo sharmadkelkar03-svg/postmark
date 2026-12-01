@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-theme="midnight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Loading…</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/camera.css">
+<link rel="stylesheet" href="css/album.css">
+<link rel="stylesheet" href="css/journal.css">
+<link rel="stylesheet" href="css/room.css">
+<link rel="stylesheet" href="css/flipbook.css">
+<link rel="stylesheet" href="css/passport.css">
+<link rel="stylesheet" href="css/loupe.css">
+<link rel="stylesheet" href="css/editor.css">
+<link rel="stylesheet" href="css/depot.css">
+<script>
+(function () {
+  var PM = window.PM = window.PM || {};
+  var artCanvases = [];
+  function hash(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function rng(seed) {
+    return function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+  }
+  function palette() {
+    var s = getComputedStyle(document.documentElement);
+    var v = function (k, d) { return (s.getPropertyValue(k) || '').trim() || d; };
+    return {
+      accent: v('--accent', '#FF5B1F'), accent2: v('--accent2', '#C6FF3D'),
+      accent3: v('--accent3', '#5CE1E6'), surface: v('--surface2', '#1E2128'),
+      line: v('--line', '#2C3038'), ink: v('--text', '#F2EFE6'),
+      unit: Math.max(4, Math.round(parseFloat(v('--art-unit', '12px')) || 12))
+    };
+  }
+  function paint(canvas, name) {
+    var x = canvas.getContext('2d'); if (!x) return;
+    var c = palette(), rand = rng(hash(name || 'stamp')), u = c.unit;
+    var grid = u * 2, half = Math.max(3, Math.round(u / 2));
+    x.clearRect(0, 0, 360, 360);
+    x.fillStyle = c.surface; x.fillRect(0, 0, 360, 360);
+    x.globalAlpha = .35; x.strokeStyle = c.line; x.lineWidth = 1;
+    for (var g = 0; g <= 360; g += grid) {
+      x.beginPath(); x.moveTo(g + .5, 0); x.lineTo(g + .5, 360); x.stroke();
+      x.beginPath(); x.moveTo(0, g + .5); x.lineTo(360, g + .5); x.stroke();
+    }
+    var cx = 160 + Math.floor(rand() * 40), cy = 150 + Math.floor(rand() * 40);
+    x.globalAlpha = .22;
+    for (var i = 0; i < 26; i++) {
+      var sz = u * (1 + Math.floor(rand() * 5));
+      x.fillStyle = i % 4 === 0 ? c.accent2 : i % 4 === 1 ? c.accent3 : c.accent;
+      x.fillRect(Math.floor(rand() * (360 / u)) * u, Math.floor(rand() * (360 / u)) * u, sz, sz);
+    }
+    x.globalAlpha = 1; x.strokeStyle = c.accent; x.lineWidth = u * .75;
+    x.strokeRect(cx - 92, cy - 92, 184, 184);
+    x.fillStyle = c.accent2;
+    for (var d = 0; d < 70; d++) {
+      var a = rand() * Math.PI * 2, r = 20 + rand() * 66;
+      x.globalAlpha = .25 + rand() * .65;
+      x.fillRect(Math.round((cx + Math.cos(a) * r) / half) * half, Math.round((cy + Math.sin(a) * r) / half) * half, half, half);
+    }
+    x.globalAlpha = .85; x.strokeStyle = c.ink; x.lineWidth = 3;
+    x.beginPath(); x.moveTo(72, 268); x.lineTo(292, 268); x.stroke();
+    x.beginPath(); x.moveTo(96, 284); x.lineTo(252, 284); x.stroke();
+    x.globalAlpha = .9; x.fillStyle = c.accent3;
+    x.fillRect(236, 58, 58, 10); x.fillRect(252, 74, 42, 10);
+    x.globalAlpha = 1;
+  }
+  window.fallback = function (img) {
+    var src = img && img.getAttribute('src') || '';
+    var name = img && img.dataset && img.dataset.art || src.split('/').pop().replace(/\.svg$/i, '') || 'stamp';
+    var c = document.createElement('canvas');
+    c.width = 360; c.height = 360; c.className = 'art-canvas';
+    c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Generated stamp illustration');
+    c.setAttribute('data-art', name);
+    artCanvases.push(c);
+    paint(c, name);
+    return c;
+  };
+  PM.redrawArt = function () {
+    artCanvases.forEach(function (c) {
+      if (!c.parentNode || !document.body.contains(c)) return;
+      paint(c, c.getAttribute('data-art') || 'stamp');
+    });
+  };
+  PM.fallback = window.fallback;
+})();
+</script>
+<script defer src="vendor/three.min.js"></script>
+<script defer src="js/config.js"></script>
+<script defer src="js/db.js"></script>
+<script defer src="js/game.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="js/sound.js"></script>
+<script defer src="js/cursor.js"></script>
+<script defer src="js/router.js"></script>
+<script defer src="js/stampRender.js"></script>
+<script defer src="js/loupe.js"></script>
+<script defer src="js/demo.js"></script>
+<script defer src="js/gl.js"></script>
+<script defer src="js/room/mood.js"></script>
+<script defer src="js/room/outside.js"></script>
+<script defer src="js/room/books.js"></script>
+<script defer src="js/room/props.js"></script>
+<script defer src="js/room/writer.js"></script>
+<script defer src="js/room/typewriter.js"></script>
+<script defer src="js/room/room.js"></script>
+<script defer src="js/camera.js"></script>
+<script defer src="js/studio.js"></script>
+<script defer src="js/editor.js"></script>
+<script defer src="js/panels.js"></script>
+<script defer src="js/album.js"></script>
+<script defer src="js/decorate.js"></script>
+<script defer src="js/journal.js"></script>
+<script defer src="js/flipbook.js"></script>
+<script defer src="js/passport.js"></script>
+<script defer src="js/depot/cargo.js"></script>
+<script defer src="js/depot/share.js"></script>
+<script defer src="js/depot/dialogs.js"></script>
+<script defer src="js/depot/dock.js"></script>
+<script defer src="js/depot/world.js"></script>
+<script defer src="js/depot/van.js"></script>
+<script defer src="js/depot/controls.js"></script>
+<script defer src="js/depot/hud.js"></script>
+<script defer src="js/depot/depot.js"></script>
+<script defer src="js/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#screen">Skip to content</a>
+<div class="bg-layer" aria-hidden="true">
+  <span class="blob blob-a"></span>
+  <span class="blob blob-b"></span>
+  <span class="blob blob-c"></span>
+  <span class="dither-field"></span>
+</div>
+<header class="topbar">
+  <a class="brand" href="#/" aria-label="Home">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 20 20" shape-rendering="crispEdges"><path d="M3 2h14v2h1v12h-1v2H3v-2H2V4h1z" fill="currentColor"/><path d="M6 6h8v8H6z" fill="var(--accent-ink)"/><path d="M8 8h4v1H8zM8 11h4v1H8z" fill="var(--accent)"/></svg>
+    </span>
+    <span class="brand-name" id="brand-name"></span>
+  </a>
+  <div class="topbar-right">
+    <button class="rank-chip" id="rank-chip" type="button" aria-label="Rank and experience progress">
+      <span class="rank-chip-top"><span class="rank-chip-label">RANK</span><span class="rank-chip-name">Mail Clerk</span></span>
+      <span class="progress segmented tiny" data-rank-bar><span class="progress-fill" style="width:0%"></span></span>
+      <span class="rank-chip-xp">0 XP</span>
+    </button>
+    <button class="btn btn-icon" id="settings-btn" type="button" aria-label="Open settings">
+      <svg viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 1h4v2h2v2h2v4h-2v2h-2v2h-4v-2H6v-2H4V7h2V5h2z" fill="currentColor"/><path d="M8 7h4v4H8z" fill="var(--surface)"/></svg>
+    </button>
+  </div>
+</header>
+<nav id="nav-desktop" class="nav-desktop" aria-label="Primary"></nav>
+<main id="screen" tabindex="-1"></main>
+<nav id="nav-mobile" class="tabbar" aria-label="Primary mobile"></nav>
+<div id="toast-root" class="toast-root" role="status" aria-live="polite"></div>
+<div id="dialog-root"></div>
+<div id="px-wipe" class="px-wipe" aria-hidden="true"></div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+POSTMARK journal rebuild progress
+
+[x] M1  Full-viewport room layout, icon rail, compact mood bar, no overlaps
+[x] M2  Low-res render target + custom pixel/outline/bloom/vignette/grain pass
+[x] M3  Procedural three-quarter study room, props, parallax, hover labels
+[x] M4  Six journal book meshes, shelf/open/put-back flow
+[x] M5  3D typewriter, paper texture, keyboard/IME, controls, autosave
+[x] M6  Seven mood worlds with transitions, ambience, persistence
+[x] M7  First-visit door dolly and final interaction polish
+[x] M8  Accessibility, keyboard navigation, mobile/portrait support
+[x] M9  Disposal, quality tiers, DPR cap, 2D fallback room
+
+Notes: tick only when the milestone is completely implemented and reviewed.
